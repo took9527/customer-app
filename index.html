@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>客户资料管理 / Client Management</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #f0f4f8;
+  --surface: #ffffff;
+  --primary: #1a6b4a;
+  --primary-light: #e1f5ee;
+  --primary-dark: #145c3e;
+  --text: #1a1a1a;
+  --muted: #6b7280;
+  --border: #e5e7eb;
+  --danger: #dc2626;
+  --warning-bg: #fef3c7;
+  --warning-text: #92400e;
+  --success-bg: #d1fae5;
+  --success-text: #065f46;
+  --info-bg: #dbeafe;
+  --info-text: #1e40af;
+  --purple-bg: #ede9fe;
+  --purple-text: #5b21b6;
+  --radius: 12px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+body {
+  font-family: -apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  background: var(--bg); color: var(--text); min-height: 100vh; font-size: 15px;
+}
+
+/* ─── Header ─── */
+.header {
+  background: linear-gradient(135deg, #1a6b4a 0%, #145c3e 100%);
+  color: white; padding: 14px 16px 12px;
+  position: sticky; top: 0; z-index: 100;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.header-left h1 { font-size: 17px; font-weight: 700; }
+.header-left p  { font-size: 11px; opacity: 0.75; margin-top: 2px; }
+.lang-btn {
+  background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3);
+  color: white; padding: 6px 14px; border-radius: 20px;
+  font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit;
+}
+.lang-btn:hover { background: rgba(255,255,255,0.25); }
+
+/* ─── Tabs ─── */
+.tabs {
+  display: flex; background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  position: sticky; top: 58px; z-index: 99; overflow-x: auto;
+}
+.tabs::-webkit-scrollbar { display: none; }
+.tab {
+  flex: 1; min-width: 72px; padding: 11px 6px; text-align: center;
+  font-size: 12px; color: var(--muted); cursor: pointer;
+  border-bottom: 2px solid transparent; transition: all 0.2s;
+  white-space: nowrap; font-family: inherit; background: none;
+  border-top: none; border-left: none; border-right: none;
+}
+.tab.active { color: var(--primary); border-bottom-color: var(--primary); font-weight: 600; }
+
+/* ─── Pages ─── */
+.page { display: none; padding: 14px; }
+.page.active { display: block; }
+
+/* ─── Cards ─── */
+.card {
+  background: var(--surface); border-radius: var(--radius);
+  box-shadow: var(--shadow); margin-bottom: 12px; overflow: hidden;
+}
+.card-header {
+  padding: 13px 14px 10px; display: flex;
+  justify-content: space-between; align-items: flex-start;
+  border-bottom: 1px solid var(--border);
+}
+.passport-no { font-size: 11px; color: var(--muted); letter-spacing: 0.4px; }
+.customer-name { font-size: 16px; font-weight: 700; margin-top: 2px; }
+.badge { font-size: 11px; padding: 3px 9px; border-radius: 20px; white-space: nowrap; font-weight: 600; }
+.badge-done    { background: var(--success-bg); color: var(--success-text); }
+.badge-pending { background: var(--warning-bg); color: var(--warning-text); }
+
+/* ─── Info rows ─── */
+.card-body { padding: 11px 14px; }
+.info-row { display: flex; justify-content: space-between; margin-bottom: 7px; font-size: 13px; gap: 8px; }
+.info-label { color: var(--muted); flex-shrink: 0; }
+.info-value { font-weight: 500; text-align: right; }
+
+/* ─── Photo sections (card view) ─── */
+.photo-section { border-top: 1px solid var(--border); padding: 10px 14px; }
+.photo-category { margin-bottom: 10px; }
+.photo-cat-label { font-size: 11px; color: var(--primary); font-weight: 600; margin-bottom: 6px; display: flex; align-items: center; gap: 4px; }
+.photo-strip { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+.photo-strip::-webkit-scrollbar { display: none; }
+.photo-thumb {
+  width: 60px; height: 60px; object-fit: cover; border-radius: 8px;
+  flex-shrink: 0; cursor: pointer; border: 2px solid transparent; transition: border-color 0.2s;
+}
+.photo-thumb:hover { border-color: var(--primary); }
+.no-photo-chip { font-size: 11px; color: var(--muted); background: var(--bg); padding: 4px 10px; border-radius: 20px; display: inline-block; }
+
+/* ─── Timeline (card view) ─── */
+.timeline-section { border-top: 1px solid var(--border); padding: 10px 14px; }
+.timeline-type-label { font-size: 12px; font-weight: 700; display: flex; align-items: center; gap: 5px; margin-bottom: 6px; }
+.tl-visa  { color: #1e40af; }
+.tl-labor { color: #7c3aed; }
+.timeline-track { display: flex; align-items: center; overflow-x: auto; padding-bottom: 4px; }
+.timeline-track::-webkit-scrollbar { display: none; }
+.tl-step { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; min-width: 66px; }
+.tl-dot-row { display: flex; align-items: center; width: 100%; }
+.tl-dot { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--border); background: white; flex-shrink: 0; z-index: 1; }
+.tl-dot.done   { background: var(--primary); border-color: var(--primary); }
+.tl-dot.active { background: white; border-color: #f59e0b; box-shadow: 0 0 0 3px rgba(245,158,11,0.2); }
+.tl-line { flex: 1; height: 2px; background: var(--border); }
+.tl-line.done { background: var(--primary); }
+.tl-info { margin-top: 4px; text-align: center; width: 66px; }
+.tl-name  { font-size: 10px; color: var(--muted); }
+.tl-date  { font-size: 10px; font-weight: 600; color: var(--text); margin-top: 1px; }
+.tl-empty { font-size: 10px; color: #d1d5db; }
+
+/* ─── Card actions ─── */
+.card-actions { padding: 10px 14px; border-top: 1px solid var(--border); display: flex; gap: 8px; }
+.btn-edit, .btn-timeline {
+  flex: 1; padding: 8px; border-radius: 8px; border: 1.5px solid var(--border);
+  background: none; font-size: 13px; cursor: pointer; font-weight: 600; font-family: inherit;
+}
+.btn-edit     { color: var(--primary); }
+.btn-timeline { color: #7c3aed; }
+
+/* ─── Form ─── */
+.section-divider {
+  font-size: 12px; font-weight: 700; color: var(--primary);
+  padding: 16px 0 8px; letter-spacing: 0.5px;
+  display: flex; align-items: center; gap: 8px;
+}
+.section-divider::after { content:''; flex:1; height:1px; background:var(--border); }
+.form-group { padding: 0 0 12px; }
+.form-label { font-size: 12px; color: var(--muted); font-weight: 500; margin-bottom: 6px; display: block; }
+.form-input, .form-select, .form-textarea {
+  width: 100%; background: var(--bg); border: 1.5px solid var(--border);
+  border-radius: 10px; padding: 10px 12px; font-size: 14px; color: var(--text);
+  outline: none; transition: border-color 0.2s; font-family: inherit;
+}
+.form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--primary); }
+.form-textarea { min-height: 68px; resize: vertical; }
+.form-row { display: flex; gap: 10px; }
+.form-row .form-group { flex: 1; }
+.form-card { background: var(--surface); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); margin-bottom: 12px; }
+
+/* ─── OCR ─── */
+.ocr-area {
+  border: 2px dashed #a7f3d0; border-radius: 12px; padding: 14px;
+  background: linear-gradient(135deg, #f0fdf4, #ecfdf5);
+  margin-bottom: 14px; cursor: pointer; transition: all 0.2s;
+}
+.ocr-area:hover { border-color: var(--primary); background: var(--primary-light); }
+.ocr-area-inner { display: flex; align-items: center; gap: 12px; }
+.ocr-icon { font-size: 28px; flex-shrink: 0; }
+.ocr-text h4 { font-size: 14px; font-weight: 700; color: var(--primary); }
+.ocr-text p  { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.ocr-badge { margin-left: auto; background: var(--primary); color: white; font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 20px; flex-shrink: 0; }
+.ocr-result { margin-top: 10px; padding: 10px; background: white; border-radius: 8px; border: 1px solid #a7f3d0; font-size: 12px; display: none; }
+.ocr-result.show { display: block; }
+.ocr-loading { display: none; align-items: center; gap: 8px; margin-top: 8px; font-size: 12px; color: var(--primary); }
+.ocr-loading.show { display: flex; }
+.ocr-spinner { width: 16px; height: 16px; border: 2px solid var(--primary-light); border-top-color: var(--primary); border-radius: 50%; animation: spin 0.7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ─── Photo upload categories ─── */
+.photo-cat-upload { margin-bottom: 14px; }
+.photo-cat-upload-label { font-size: 12px; font-weight: 600; color: var(--text); margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+.cat-tag { font-size: 10px; padding: 2px 8px; border-radius: 20px; font-weight: 500; }
+.cat-husband { background: var(--info-bg);    color: var(--info-text); }
+.cat-wife    { background: #fce7f3;           color: #9d174d; }
+.cat-other   { background: var(--warning-bg); color: var(--warning-text); }
+.photo-cat-upload-area {
+  border: 2px dashed var(--border); border-radius: 10px; padding: 12px;
+  text-align: center; cursor: pointer; transition: all 0.2s;
+  background: var(--bg); font-size: 12px; color: var(--muted);
+}
+.photo-cat-upload-area:hover { border-color: var(--primary); color: var(--primary); }
+.upload-preview { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.preview-wrap { position: relative; }
+.upload-preview-thumb { width: 68px; height: 68px; object-fit: cover; border-radius: 8px; display: block; }
+.remove-preview {
+  position: absolute; top: -5px; right: -5px; width: 20px; height: 20px;
+  border-radius: 50%; background: var(--danger); color: white; border: none;
+  font-size: 13px; line-height: 20px; text-align: center; cursor: pointer; padding: 0;
+}
+
+/* ─── Timeline form grid ─── */
+.tl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.tl-field label { font-size: 11px; color: var(--muted); font-weight: 500; display: block; margin-bottom: 4px; }
+.tl-field input, .tl-field select {
+  width: 100%; border: 1.5px solid var(--border); border-radius: 8px;
+  padding: 8px 10px; font-size: 13px; background: white; color: var(--text);
+  outline: none; font-family: inherit;
+}
+.tl-field input:focus, .tl-field select:focus { border-color: var(--primary); }
+
+/* ─── Submit ─── */
+.submit-btn {
+  display: block; width: 100%; padding: 14px;
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  color: white; border: none; border-radius: var(--radius);
+  font-size: 16px; font-weight: 700; cursor: pointer; font-family: inherit;
+  box-shadow: 0 4px 12px rgba(26,107,74,0.3); margin-top: 4px;
+}
+
+/* ─── Search ─── */
+.search-bar { display: flex; gap: 8px; margin-bottom: 12px; }
+.search-input {
+  flex: 1; background: var(--surface); border: 1.5px solid var(--border);
+  border-radius: 10px; padding: 9px 14px; font-size: 14px; outline: none; color: var(--text); font-family: inherit;
+}
+.search-input:focus { border-color: var(--primary); }
+.filter-select { background: var(--surface); border: 1.5px solid var(--border); border-radius: 10px; padding: 9px 8px; font-size: 13px; outline: none; color: var(--text); }
+
+/* ─── Stats ─── */
+.stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.stat-card { background: var(--surface); border-radius: var(--radius); padding: 14px; text-align: center; box-shadow: var(--shadow); }
+.stat-num   { font-size: 30px; font-weight: 800; color: var(--primary); }
+.stat-label { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.progress-label { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+.progress-bar  { height: 7px; background: var(--border); border-radius: 4px; overflow: hidden; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, var(--primary), #2ecc71); border-radius: 4px; transition: width 0.5s; }
+
+/* ─── Modal ─── */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+  z-index: 300; display: none; align-items: flex-end; backdrop-filter: blur(2px);
+}
+.modal-overlay.open { display: flex; }
+.modal { background: var(--surface); border-radius: 20px 20px 0 0; width: 100%; max-height: 92vh; overflow-y: auto; padding: 0 16px 40px; }
+.modal-handle { width: 40px; height: 4px; background: var(--border); border-radius: 2px; margin: 12px auto; }
+.modal-title { font-size: 17px; font-weight: 700; text-align: center; padding: 0 16px 14px; border-bottom: 1px solid var(--border); margin: 0 -16px; }
+.tl-modal-section { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin-bottom: 12px; }
+.tl-modal-header { padding: 10px 14px; font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+.tl-modal-header.visa  { background: var(--info-bg);   color: var(--info-text); }
+.tl-modal-header.labor { background: var(--purple-bg); color: var(--purple-text); }
+.tl-modal-body { padding: 12px 14px; }
+
+/* ─── Lightbox ─── */
+.lightbox {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.93);
+  z-index: 500; display: none; flex-direction: column; align-items: center; justify-content: center;
+}
+.lightbox.open { display: flex; }
+.lightbox img { max-width: 95vw; max-height: 85vh; object-fit: contain; border-radius: 8px; }
+.lightbox-close { position: absolute; top: 16px; right: 16px; color: white; font-size: 26px; cursor: pointer; background: rgba(255,255,255,0.15); border: none; padding: 4px 12px; border-radius: 8px; font-family: inherit; }
+.lightbox-nav { position: absolute; top: 50%; transform: translateY(-50%); color: white; font-size: 26px; cursor: pointer; background: rgba(255,255,255,0.15); border: none; padding: 8px 14px; border-radius: 8px; font-family: inherit; }
+.lightbox-nav.prev { left: 12px; }
+.lightbox-nav.next { right: 12px; }
+.lightbox-caption { color: rgba(255,255,255,0.7); font-size: 12px; margin-top: 10px; }
+
+/* ─── Misc ─── */
+.progress-tag { font-size: 11px; padding: 2px 8px; background: var(--primary-light); color: var(--primary); border-radius: 20px; font-weight: 500; }
+.empty-state { text-align: center; padding: 40px 20px; color: var(--muted); font-size: 14px; }
+.days-remaining { font-size: 10px; padding: 2px 6px; border-radius: 10px; font-weight: 600; }
+.days-ok      { background: var(--success-bg); color: var(--success-text); }
+.days-warn    { background: var(--warning-bg); color: var(--warning-text); }
+.days-expired { background: #fee2e2; color: var(--danger); }
+.delete-btn { width: 100%; padding: 9px; border-radius: 8px; border: 1.5px solid #fee2e2; background: none; font-size: 13px; cursor: pointer; color: var(--danger); font-weight: 500; font-family: inherit; }
+.tl-overview-card { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); margin-bottom: 12px; overflow: hidden; padding: 14px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <h1 id="h-title">📋 客户资料管理</h1>
+    <p id="header-sub">加载中...</p>
+  </div>
+  <button class="lang-btn" id="langToggle" onclick="toggleLang()">EN</button>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('list')"     id="tab-list">🗂 客户列表</button>
+  <button class="tab"        onclick="switchTab('add')"      id="tab-add">➕ 新增</button>
+  <button class="tab"        onclick="switchTab('timeline')" id="tab-timeline">📅 时间线</button>
+  <button class="tab"        onclick="switchTab('stats')"    id="tab-stats">📊 统计</button>
+</div>
+
+<!-- LIST -->
+<div id="page-list" class="page active">
+  <div class="search-bar">
+    <input class="search-input" id="searchInput" placeholder="搜索姓名、护照号、电话..." oninput="renderList()">
+    <select class="filter-select" id="filterStatus" onchange="renderList()">
+      <option value="">全部</option>
+      <option value="已收齐">已收齐</option>
+      <option value="未收齐">未收齐</option>
+    </select>
+  </div>
+  <div id="customer-list"></div>
+  <div style="height:20px"></div>
+</div>
+
+<!-- ADD -->
+<div id="page-add" class="page">
+  <div class="ocr-area" onclick="document.getElementById('ocrInput').click()">
+    <div class="ocr-area-inner">
+      <div class="ocr-icon">🛂</div>
+      <div class="ocr-text">
+        <h4 id="ocr-title">扫描护照自动识别</h4>
+        <p  id="ocr-sub">上传护照照片，AI 自动提取护照号</p>
+      </div>
+      <div class="ocr-badge" id="ocr-badge">AI识别</div>
+    </div>
+    <div class="ocr-loading" id="ocrLoading"><div class="ocr-spinner"></div><span id="ocr-loading-text">正在识别...</span></div>
+    <div class="ocr-result" id="ocrResult"></div>
+  </div>
+  <input type="file" id="ocrInput" accept="image/*" style="display:none" onchange="runOCR(event,'new')">
+
+  <div class="form-card">
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label" id="lbl-passport">🛂 护照号</label>
+        <input class="form-input" id="f-passport" placeholder="E12345678" style="font-family:monospace;letter-spacing:1px">
+      </div>
+      <div class="form-group">
+        <label class="form-label" id="lbl-handler">👤 经手人</label>
+        <input class="form-input" id="f-handler" placeholder="露露">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label" id="lbl-husband">👨 丈夫姓名</label>
+        <input class="form-input" id="f-husband" placeholder="请输入">
+      </div>
+      <div class="form-group">
+        <label class="form-label" id="lbl-wife">👩 妻子姓名</label>
+        <input class="form-input" id="f-wife" placeholder="请输入（可选）">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label" id="lbl-phone">📱 联系电话</label>
+      <input class="form-input" id="f-phone" type="tel" placeholder="139...">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label" id="lbl-date">📅 预约日期</label>
+        <input class="form-input" id="f-date" type="date">
+      </div>
+      <div class="form-group">
+        <label class="form-label" id="lbl-nationality">🌏 国籍</label>
+        <input class="form-input" id="f-nationality" placeholder="中国">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label" id="lbl-status">📋 资料状态</label>
+        <select class="form-select" id="f-status">
+          <option value="未收齐">🟡 未收齐</option>
+          <option value="已收齐">🟢 已收齐</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" id="lbl-progress">📌 当前进度</label>
+        <select class="form-select" id="f-progress">
+          <option>资料整理中</option><option>已预约待办理</option><option>办理中</option><option>已完成</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label" id="lbl-missing">⚠️ 缺少的资料</label>
+      <input class="form-input" id="f-missing" placeholder="如：缺丈夫身份证复印件">
+    </div>
+    <div class="form-group" style="padding-bottom:0">
+      <label class="form-label" id="lbl-note">📝 备注</label>
+      <textarea class="form-textarea" id="f-note" placeholder="备注信息..."></textarea>
+    </div>
+  </div>
+
+  <!-- Photo upload by category -->
+  <div class="form-card">
+    <div class="section-divider" id="lbl-photos-section">📷 分类照片上传</div>
+    <div class="photo-cat-upload">
+      <div class="photo-cat-upload-label">
+        <span>👨 男方照片</span><span class="cat-tag cat-husband" id="cat-husband-tag">男方</span>
+      </div>
+      <div class="photo-cat-upload-area" onclick="document.getElementById('photoInputH').click()" id="upload-husband-area">
+        点击上传男方护照、身份证、照片等（可多选）
+      </div>
+      <input type="file" id="photoInputH" accept="image/*" multiple style="display:none" onchange="handleCatPhotos(event,'husband')">
+      <div class="upload-preview" id="previewH"></div>
+    </div>
+    <div class="photo-cat-upload">
+      <div class="photo-cat-upload-label">
+        <span>👩 女方照片</span><span class="cat-tag cat-wife" id="cat-wife-tag">女方</span>
+      </div>
+      <div class="photo-cat-upload-area" onclick="document.getElementById('photoInputW').click()" id="upload-wife-area">
+        点击上传女方护照、身份证、照片等（可多选）
+      </div>
+      <input type="file" id="photoInputW" accept="image/*" multiple style="display:none" onchange="handleCatPhotos(event,'wife')">
+      <div class="upload-preview" id="previewW"></div>
+    </div>
+    <div class="photo-cat-upload" style="margin-bottom:0">
+      <div class="photo-cat-upload-label">
+        <span>📎 其他资料</span><span class="cat-tag cat-other" id="cat-other-tag">其他</span>
+      </div>
+      <div class="photo-cat-upload-area" onclick="document.getElementById('photoInputO').click()" id="upload-other-area">
+        点击上传户口本、结婚证、合同、收据等（可多选）
+      </div>
+      <input type="file" id="photoInputO" accept="image/*" multiple style="display:none" onchange="handleCatPhotos(event,'other')">
+      <div class="upload-preview" id="previewO"></div>
+    </div>
+  </div>
+
+  <!-- Visa timeline -->
+  <div class="form-card">
+    <div class="section-divider" id="lbl-visa-section">🛂 签证办理周期</div>
+    <div class="tl-grid">
+      <div class="tl-field"><label id="lbl-visa-apply">申请提交日期</label><input type="date" id="tl-visa-apply"></div>
+      <div class="tl-field"><label id="lbl-visa-accept">受理/收件日期</label><input type="date" id="tl-visa-accept"></div>
+      <div class="tl-field"><label id="lbl-visa-bio">生物信息采集</label><input type="date" id="tl-visa-bio"></div>
+      <div class="tl-field"><label id="lbl-visa-approve">审批通过日期</label><input type="date" id="tl-visa-approve"></div>
+      <div class="tl-field"><label id="lbl-visa-issue">出签/签发日期</label><input type="date" id="tl-visa-issue"></div>
+      <div class="tl-field"><label id="lbl-visa-entry">最晚入境日期</label><input type="date" id="tl-visa-entry"></div>
+      <div class="tl-field"><label id="lbl-visa-expire">签证有效期至</label><input type="date" id="tl-visa-expire"></div>
+      <div class="tl-field">
+        <label id="lbl-visa-type">签证类型</label>
+        <select id="tl-visa-type">
+          <option value="">请选择</option>
+          <option>旅游签证</option><option>工作签证</option><option>商务签证</option>
+          <option>留学签证</option><option>家庭团聚</option><option>多次往返</option><option>其他</option>
+        </select>
+      </div>
+    </div>
+    <div style="margin-top:10px">
+      <label class="form-label" id="lbl-visa-note">签证备注</label>
+      <textarea class="form-textarea" id="tl-visa-note" placeholder="签证费用、办理机构、特殊要求..." style="min-height:56px"></textarea>
+    </div>
+  </div>
+
+  <!-- Labor permit timeline -->
+  <div class="form-card">
+    <div class="section-divider" id="lbl-labor-section">💼 劳工证办理周期</div>
+    <div class="tl-grid">
+      <div class="tl-field"><label id="lbl-labor-apply">申请提交日期</label><input type="date" id="tl-labor-apply"></div>
+      <div class="tl-field"><label id="lbl-labor-accept">受理/收件日期</label><input type="date" id="tl-labor-accept"></div>
+      <div class="tl-field"><label id="lbl-labor-review">审核/公示日期</label><input type="date" id="tl-labor-review"></div>
+      <div class="tl-field"><label id="lbl-labor-approve">审批通过日期</label><input type="date" id="tl-labor-approve"></div>
+      <div class="tl-field"><label id="lbl-labor-issue">领证/发证日期</label><input type="date" id="tl-labor-issue"></div>
+      <div class="tl-field"><label id="lbl-labor-expire">劳工证到期日</label><input type="date" id="tl-labor-expire"></div>
+      <div class="tl-field"><label id="lbl-labor-renew">续签截止日期</label><input type="date" id="tl-labor-renew"></div>
+      <div class="tl-field">
+        <label id="lbl-labor-type">劳工证类型</label>
+        <select id="tl-labor-type">
+          <option value="">请选择</option>
+          <option>普通劳工证</option><option>技术工人</option><option>管理人员</option>
+          <option>家庭工人</option><option>临时劳工</option><option>其他</option>
+        </select>
+      </div>
+    </div>
+    <div style="margin-top:10px">
+      <label class="form-label" id="lbl-labor-note">劳工证备注</label>
+      <textarea class="form-textarea" id="tl-labor-note" placeholder="雇主名称、工种、费用、备注..." style="min-height:56px"></textarea>
+    </div>
+  </div>
+
+  <button class="submit-btn" onclick="saveCustomer()" id="btn-save">✅ 保存客户资料</button>
+  <div style="height:60px"></div>
+</div>
+
+<!-- TIMELINE OVERVIEW -->
+<div id="page-timeline" class="page">
+  <div id="timeline-list"></div>
+  <div style="height:20px"></div>
+</div>
+
+<!-- STATS -->
+<div id="page-stats" class="page">
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-num" id="s-total">0</div><div class="stat-label" id="s-total-lbl">客户总数</div></div>
+    <div class="stat-card"><div class="stat-num" id="s-done">0</div><div class="stat-label" id="s-done-lbl">资料已收齐</div></div>
+    <div class="stat-card"><div class="stat-num" id="s-pending">0</div><div class="stat-label" id="s-pending-lbl">资料未收齐</div></div>
+    <div class="stat-card"><div class="stat-num" id="s-photos">0</div><div class="stat-label" id="s-photos-lbl">已存图片数</div></div>
+  </div>
+  <div class="card" style="padding:16px;margin-bottom:12px">
+    <div style="font-weight:700;margin-bottom:10px;font-size:14px" id="s-progress-title">资料收齐进度</div>
+    <div class="progress-label"><span id="s-collected-lbl">已收齐</span><span id="s-pct">0%</span></div>
+    <div class="progress-bar"><div class="progress-fill" id="s-bar" style="width:0%"></div></div>
+  </div>
+  <div class="card" style="padding:16px;margin-bottom:12px">
+    <div style="font-weight:700;margin-bottom:10px;font-size:14px" id="s-breakdown-title">办理进度分布</div>
+    <div id="progress-breakdown"></div>
+  </div>
+  <div class="card" style="padding:16px">
+    <div style="font-weight:700;margin-bottom:10px;font-size:14px" id="s-expiry-title">📅 近期证件到期提醒</div>
+    <div id="expiry-alerts"></div>
+  </div>
+</div>
+
+<!-- EDIT MODAL -->
+<div class="modal-overlay" id="editModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="edit-modal-title">编辑客户资料</div>
+
+    <div class="ocr-area" style="margin:14px 0 0" onclick="document.getElementById('ocrInputEdit').click()">
+      <div class="ocr-area-inner">
+        <div class="ocr-icon">🛂</div>
+        <div class="ocr-text">
+          <h4 id="ocr-edit-title">重新扫描护照</h4>
+          <p  id="ocr-edit-sub">上传护照照片自动更新护照号</p>
+        </div>
+        <div class="ocr-badge" id="ocr-edit-badge">AI识别</div>
+      </div>
+      <div class="ocr-loading" id="ocrLoadingEdit"><div class="ocr-spinner"></div><span id="ocr-edit-loading-text">正在识别...</span></div>
+      <div class="ocr-result" id="ocrResultEdit"></div>
+    </div>
+    <input type="file" id="ocrInputEdit" accept="image/*" style="display:none" onchange="runOCR(event,'edit')">
+
+    <div class="form-group" style="margin-top:12px">
+      <label class="form-label" id="e-lbl-passport">🛂 护照号</label>
+      <input class="form-input" id="e-passport" style="font-family:monospace;letter-spacing:1px">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label" id="e-lbl-husband">👨 丈夫姓名</label>
+        <input class="form-input" id="e-husband">
+      </div>
+      <div class="form-group">
+        <label class="form-label" id="e-lbl-wife">👩 妻子姓名</label>
+        <input class="form-input" id="e-wife">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label" id="e-lbl-phone">📱 联系电话</label>
+      <input class="form-input" id="e-phone" type="tel">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label" id="e-lbl-status">资料状态</label>
+        <select class="form-select" id="e-status">
+          <option value="未收齐">🟡 未收齐</option>
+          <option value="已收齐">🟢 已收齐</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" id="e-lbl-progress">当前进度</label>
+        <select class="form-select" id="e-progress">
+          <option>资料整理中</option><option>已预约待办理</option><option>办理中</option><option>已完成</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label" id="e-lbl-missing">缺少的资料</label>
+      <input class="form-input" id="e-missing">
+    </div>
+    <div class="form-group">
+      <label class="form-label" id="e-lbl-note">备注</label>
+      <textarea class="form-textarea" id="e-note"></textarea>
+    </div>
+
+    <div style="border-top:1px solid var(--border);padding-top:12px">
+      <div class="photo-cat-upload-label" style="margin-bottom:8px" id="e-lbl-photos">📷 补充照片</div>
+      <div class="photo-cat-upload" style="margin-bottom:10px">
+        <div class="photo-cat-upload-label"><span>👨</span><span id="e-cat-husband">男方照片</span></div>
+        <div class="photo-cat-upload-area" onclick="document.getElementById('editPhotoH').click()">点击上传男方照片（可多选）</div>
+        <input type="file" id="editPhotoH" accept="image/*" multiple style="display:none" onchange="handleEditCatPhotos(event,'husband')">
+        <div class="upload-preview" id="editPreviewH"></div>
+      </div>
+      <div class="photo-cat-upload" style="margin-bottom:10px">
+        <div class="photo-cat-upload-label"><span>👩</span><span id="e-cat-wife">女方照片</span></div>
+        <div class="photo-cat-upload-area" onclick="document.getElementById('editPhotoW').click()">点击上传女方照片（可多选）</div>
+        <input type="file" id="editPhotoW" accept="image/*" multiple style="display:none" onchange="handleEditCatPhotos(event,'wife')">
+        <div class="upload-preview" id="editPreviewW"></div>
+      </div>
+      <div class="photo-cat-upload">
+        <div class="photo-cat-upload-label"><span>📎</span><span id="e-cat-other">其他资料</span></div>
+        <div class="photo-cat-upload-area" onclick="document.getElementById('editPhotoO').click()">点击上传其他照片（可多选）</div>
+        <input type="file" id="editPhotoO" accept="image/*" multiple style="display:none" onchange="handleEditCatPhotos(event,'other')">
+        <div class="upload-preview" id="editPreviewO"></div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:10px;padding:14px 0 0">
+      <button onclick="closeEdit()" style="flex:1;padding:13px;border-radius:10px;border:1.5px solid var(--border);background:none;font-size:15px;cursor:pointer;font-family:inherit" id="btn-cancel">取消</button>
+      <button onclick="saveEdit()" style="flex:2;padding:13px;border-radius:10px;border:none;background:var(--primary);color:white;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit" id="btn-save-edit">保存修改</button>
+    </div>
+    <div style="margin-top:10px">
+      <button onclick="deleteCustomer()" class="delete-btn" id="btn-delete">🗑 删除此客户</button>
+    </div>
+    <div style="height:10px"></div>
+  </div>
+</div>
+
+<!-- TIMELINE EDIT MODAL -->
+<div class="modal-overlay" id="tlModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="tl-modal-title">签证 / 劳工证 时间记录</div>
+    <div style="padding-top:14px">
+      <div class="tl-modal-section">
+        <div class="tl-modal-header visa" id="tl-modal-visa-lbl">🛂 签证办理周期</div>
+        <div class="tl-modal-body">
+          <div class="tl-grid">
+            <div class="tl-field"><label id="e-lbl-visa-apply">申请提交日期</label><input type="date" id="e-visa-apply"></div>
+            <div class="tl-field"><label id="e-lbl-visa-accept">受理/收件日期</label><input type="date" id="e-visa-accept"></div>
+            <div class="tl-field"><label id="e-lbl-visa-bio">生物信息采集</label><input type="date" id="e-visa-bio"></div>
+            <div class="tl-field"><label id="e-lbl-visa-approve">审批通过日期</label><input type="date" id="e-visa-approve"></div>
+            <div class="tl-field"><label id="e-lbl-visa-issue">出签/签发日期</label><input type="date" id="e-visa-issue"></div>
+            <div class="tl-field"><label id="e-lbl-visa-entry">最晚入境日期</label><input type="date" id="e-visa-entry"></div>
+            <div class="tl-field"><label id="e-lbl-visa-expire">签证有效期至</label><input type="date" id="e-visa-expire"></div>
+            <div class="tl-field">
+              <label id="e-lbl-visa-type">签证类型</label>
+              <select id="e-visa-type">
+                <option value="">请选择</option>
+                <option>旅游签证</option><option>工作签证</option><option>商务签证</option>
+                <option>留学签证</option><option>家庭团聚</option><option>多次往返</option><option>其他</option>
+              </select>
+            </div>
+          </div>
+          <div style="margin-top:10px">
+            <label class="form-label" id="e-lbl-visa-note">签证备注</label>
+            <textarea class="form-textarea" id="e-visa-note" style="min-height:52px"></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="tl-modal-section">
+        <div class="tl-modal-header labor" id="tl-modal-labor-lbl">💼 劳工证办理周期</div>
+        <div class="tl-modal-body">
+          <div class="tl-grid">
+            <div class="tl-field"><label id="e-lbl-labor-apply">申请提交日期</label><input type="date" id="e-labor-apply"></div>
+            <div class="tl-field"><label id="e-lbl-labor-accept">受理/收件日期</label><input type="date" id="e-labor-accept"></div>
+            <div class="tl-field"><label id="e-lbl-labor-review">审核/公示日期</label><input type="date" id="e-labor-review"></div>
+            <div class="tl-field"><label id="e-lbl-labor-approve">审批通过日期</label><input type="date" id="e-labor-approve"></div>
+            <div class="tl-field"><label id="e-lbl-labor-issue">领证/发证日期</label><input type="date" id="e-labor-issue"></div>
+            <div class="tl-field"><label id="e-lbl-labor-expire">劳工证到期日</label><input type="date" id="e-labor-expire"></div>
+            <div class="tl-field"><label id="e-lbl-labor-renew">续签截止日期</label><input type="date" id="e-labor-renew"></div>
+            <div class="tl-field">
+              <label id="e-lbl-labor-type">劳工证类型</label>
+              <select id="e-labor-type">
+                <option value="">请选择</option>
+                <option>普通劳工证</option><option>技术工人</option><option>管理人员</option>
+                <option>家庭工人</option><option>临时劳工</option><option>其他</option>
+              </select>
+            </div>
+          </div>
+          <div style="margin-top:10px">
+            <label class="form-label" id="e-lbl-labor-note">劳工证备注</label>
+            <textarea class="form-textarea" id="e-labor-note" style="min-height:52px"></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;padding:14px 0 0">
+      <button onclick="closeTlModal()" style="flex:1;padding:13px;border-radius:10px;border:1.5px solid var(--border);background:none;font-size:15px;cursor:pointer;font-family:inherit" id="btn-tl-cancel">取消</button>
+      <button onclick="saveTl()" style="flex:2;padding:13px;border-radius:10px;border:none;background:var(--primary);color:white;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit" id="btn-tl-save">保存时间记录</button>
+    </div>
+    <div style="height:10px"></div>
+  </div>
+</div>
+
+<!-- LIGHTBOX -->
+<div class="lightbox" id="lightbox">
+  <button class="lightbox-close" onclick="closeLightbox()">✕</button>
+  <button class="lightbox-nav prev" onclick="lbNav(-1)">‹</button>
+  <button class="lightbox-nav next" onclick="lbNav(1)">›</button>
+  <img id="lightbox-img" src="" alt="">
+  <div class="lightbox-caption" id="lightbox-caption"></div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════
+let customers  = [];
+let newPhotos  = { husband:[], wife:[], other:[] };
+let editPhotos = { husband:[], wife:[], other:[] };
+let editingId  = null;
+let tlEditingId = null;
+let lang = 'zh';
+let lbPhotos = [], lbIdx = 0;
+const STORAGE_KEY = 'customers_v4';
+
+// ═══════════════════════════════════════════════
+//  I18N
+// ═══════════════════════════════════════════════
+const i18n = {
+  zh: {
+    title:'📋 客户资料管理', langBtn:'EN',
+    tabs:['🗂 客户列表','➕ 新增','📅 时间线','📊 统计'],
+    searchPlaceholder:'搜索姓名、护照号、电话...',
+    filterAll:'全部', filterDone:'已收齐', filterPending:'未收齐',
+    ocrTitle:'扫描护照自动识别', ocrSub:'上传护照照片，AI 自动提取护照号',
+    ocrBadge:'AI识别', ocrLoading:'正在识别护照信息...',
+    ocrEditTitle:'重新扫描护照', ocrEditSub:'上传护照照片自动更新护照号',
+    lbl:{
+      passport:'🛂 护照号', handler:'👤 经手人', husband:'👨 丈夫姓名', wife:'👩 妻子姓名',
+      phone:'📱 联系电话', date:'📅 预约日期', nationality:'🌏 国籍',
+      status:'📋 资料状态', missing:'⚠️ 缺少的资料', progress:'📌 当前进度', note:'📝 备注',
+      photosSection:'📷 分类照片上传',
+      visaSection:'🛂 签证办理周期', laborSection:'💼 劳工证办理周期',
+      visaApply:'申请提交日期', visaAccept:'受理/收件日期', visaBio:'生物信息采集',
+      visaApprove:'审批通过日期', visaIssue:'出签/签发日期', visaEntry:'最晚入境日期',
+      visaExpire:'签证有效期至', visaType:'签证类型', visaNote:'签证备注',
+      laborApply:'申请提交日期', laborAccept:'受理/收件日期', laborReview:'审核/公示日期',
+      laborApprove:'审批通过日期', laborIssue:'领证/发证日期', laborExpire:'劳工证到期日',
+      laborRenew:'续签截止日期', laborType:'劳工证类型', laborNote:'劳工证备注',
+    },
+    uploadHusband:'点击上传男方护照、身份证、照片等（可多选）',
+    uploadWife:'点击上传女方护照、身份证、照片等（可多选）',
+    uploadOther:'点击上传户口本、结婚证、合同、收据等（可多选）',
+    catHusband:'男方', catWife:'女方', catOther:'其他',
+    btnSave:'✅ 保存客户资料', btnCancel:'取消', btnSaveEdit:'保存修改',
+    btnTlSave:'保存时间记录', btnTlCancel:'取消', btnDelete:'🗑 删除此客户',
+    editTitle:'编辑客户资料', tlModalTitle:'签证 / 劳工证 时间记录',
+    eLblPhotos:'📷 补充照片', eCatHusband:'男方照片', eCatWife:'女方照片', eCatOther:'其他资料',
+    sTotal:'客户总数', sDone:'资料已收齐', sPending:'资料未收齐', sPhotos:'已存图片数',
+    sProgressTitle:'资料收齐进度', sCollected:'已收齐',
+    sBreakdown:'办理进度分布', sExpiry:'📅 近期证件到期提醒',
+    noCustomers:'没有找到客户', noTimeline:'暂无时间记录', noData:'暂无数据',
+    phoneLabel:'📱 电话', apptDate:'📅 预约日期', progressLabel:'📌 进度',
+    missingLabel:'⚠️ 缺少', noteLabel:'📝 备注',
+    editBtn:'✏️ 编辑资料', tlBtn:'📅 时间记录',
+    husbandPhotos:'👨 男方照片', wifePhotos:'👩 女方照片', otherPhotos:'📎 其他资料',
+    noPhoto:'暂无照片',
+    visaTimeline:'🛂 签证', laborTimeline:'💼 劳工证',
+    visaSteps:['申请','受理','生物','审批','出签','入境','到期'],
+    laborSteps:['申请','受理','审核','审批','领证','到期','续签'],
+    daysLeft:'天后到期', expired:'已过期', daysWarn:'天（快到期）',
+    progressOptions:['资料整理中','已预约待办理','办理中','已完成'],
+    visaModalHdr:'🛂 签证办理周期', laborModalHdr:'💼 劳工证办理周期',
+    deleteConfirm:'确定要删除此客户资料吗？此操作不可撤销。',
+    doneLabel:'🟢 已收齐', pendingLabel:'🟡 未收齐',
+    headerSub:(total,done) => `共 ${total} 位客户 · ${done} 份资料已收齐`,
+    noExpiry:'90天内无证件到期',
+  },
+  en: {
+    title:'📋 Client Management', langBtn:'中文',
+    tabs:['🗂 Clients','➕ Add','📅 Timeline','📊 Stats'],
+    searchPlaceholder:'Search name, passport, phone...',
+    filterAll:'All', filterDone:'Complete', filterPending:'Pending',
+    ocrTitle:'Scan Passport (Auto-fill)', ocrSub:'Upload passport photo, AI extracts passport no.',
+    ocrBadge:'AI OCR', ocrLoading:'Recognizing passport info...',
+    ocrEditTitle:'Re-scan Passport', ocrEditSub:'Upload passport photo to update passport no.',
+    lbl:{
+      passport:'🛂 Passport No.', handler:'👤 Handler', husband:'👨 Husband Name', wife:'👩 Wife Name',
+      phone:'📱 Phone', date:'📅 Appt. Date', nationality:'🌏 Nationality',
+      status:'📋 Doc Status', missing:'⚠️ Missing Docs', progress:'📌 Progress', note:'📝 Notes',
+      photosSection:'📷 Photo Upload by Category',
+      visaSection:'🛂 Visa Processing Timeline', laborSection:'💼 Work Permit Timeline',
+      visaApply:'Application Date', visaAccept:'Acceptance Date', visaBio:'Biometrics Date',
+      visaApprove:'Approval Date', visaIssue:'Issue Date', visaEntry:'Last Entry Date',
+      visaExpire:'Visa Expiry', visaType:'Visa Type', visaNote:'Visa Notes',
+      laborApply:'Application Date', laborAccept:'Acceptance Date', laborReview:'Review Date',
+      laborApprove:'Approval Date', laborIssue:'Issue Date', laborExpire:'Expiry Date',
+      laborRenew:'Renewal Deadline', laborType:'Permit Type', laborNote:'Work Permit Notes',
+    },
+    uploadHusband:"Upload husband's passport, ID, photos (multiple)",
+    uploadWife:"Upload wife's passport, ID, photos (multiple)",
+    uploadOther:'Upload household reg., marriage cert., contracts (multiple)',
+    catHusband:'Husband', catWife:'Wife', catOther:'Other',
+    btnSave:'✅ Save Client', btnCancel:'Cancel', btnSaveEdit:'Save Changes',
+    btnTlSave:'Save Timeline', btnTlCancel:'Cancel', btnDelete:'🗑 Delete Client',
+    editTitle:'Edit Client', tlModalTitle:'Visa / Work Permit Timeline',
+    eLblPhotos:'📷 Add Photos', eCatHusband:'Husband Photos', eCatWife:'Wife Photos', eCatOther:'Other Docs',
+    sTotal:'Total Clients', sDone:'Docs Complete', sPending:'Docs Pending', sPhotos:'Total Photos',
+    sProgressTitle:'Document Collection Progress', sCollected:'Collected',
+    sBreakdown:'Progress Breakdown', sExpiry:'📅 Upcoming Expiry Alerts',
+    noCustomers:'No clients found', noTimeline:'No timeline recorded', noData:'No data',
+    phoneLabel:'📱 Phone', apptDate:'📅 Appt.', progressLabel:'📌 Progress',
+    missingLabel:'⚠️ Missing', noteLabel:'📝 Note',
+    editBtn:'✏️ Edit', tlBtn:'📅 Timeline',
+    husbandPhotos:'👨 Husband', wifePhotos:'👩 Wife', otherPhotos:'📎 Other',
+    noPhoto:'No photos yet',
+    visaTimeline:'🛂 Visa', laborTimeline:'💼 Work Permit',
+    visaSteps:['Apply','Accept','Bio','Approve','Issue','Entry','Expiry'],
+    laborSteps:['Apply','Accept','Review','Approve','Issue','Expiry','Renew'],
+    daysLeft:' days left', expired:'Expired', daysWarn:' days (soon)',
+    progressOptions:['Doc Collection','Appt Booked','In Progress','Completed'],
+    visaModalHdr:'🛂 Visa Processing Timeline', laborModalHdr:'💼 Work Permit Timeline',
+    deleteConfirm:'Delete this client? This cannot be undone.',
+    doneLabel:'🟢 Complete', pendingLabel:'🟡 Pending',
+    headerSub:(total,done) => `${total} clients · ${done} docs complete`,
+    noExpiry:'No expiries within 90 days',
+  }
+};
+
+const l = () => i18n[lang];
+
+function toggleLang() {
+  lang = lang === 'zh' ? 'en' : 'zh';
+  applyLang();
+  renderList();
+  renderTimeline();
+  updateStats();
+}
+
+function applyLang() {
+  const L = l();
+  document.getElementById('h-title').textContent = L.title;
+  document.getElementById('langToggle').textContent = L.langBtn;
+  document.querySelectorAll('.tab').forEach((t,i) => { t.textContent = L.tabs[i]; });
+  document.getElementById('searchInput').placeholder = L.searchPlaceholder;
+  const fs = document.getElementById('filterStatus');
+  if(fs.options[0]) fs.options[0].text = L.filterAll;
+  if(fs.options[1]) fs.options[1].text = L.filterDone;
+  if(fs.options[2]) fs.options[2].text = L.filterPending;
+
+  const txt = (id, val) => { const el = document.getElementById(id); if(el) el.textContent = val; };
+  txt('ocr-title', L.ocrTitle); txt('ocr-sub', L.ocrSub); txt('ocr-badge', L.ocrBadge); txt('ocr-loading-text', L.ocrLoading);
+  txt('ocr-edit-title', L.ocrEditTitle); txt('ocr-edit-sub', L.ocrEditSub); txt('ocr-edit-badge', L.ocrBadge); txt('ocr-edit-loading-text', L.ocrLoading);
+
+  const lblMap = {
+    'lbl-passport':'passport','lbl-handler':'handler','lbl-husband':'husband','lbl-wife':'wife',
+    'lbl-phone':'phone','lbl-date':'date','lbl-nationality':'nationality','lbl-status':'status',
+    'lbl-missing':'missing','lbl-progress':'progress','lbl-note':'note',
+    'lbl-photos-section':'photosSection','lbl-visa-section':'visaSection','lbl-labor-section':'laborSection',
+    'lbl-visa-apply':'visaApply','lbl-visa-accept':'visaAccept','lbl-visa-bio':'visaBio',
+    'lbl-visa-approve':'visaApprove','lbl-visa-issue':'visaIssue','lbl-visa-entry':'visaEntry',
+    'lbl-visa-expire':'visaExpire','lbl-visa-type':'visaType','lbl-visa-note':'visaNote',
+    'lbl-labor-apply':'laborApply','lbl-labor-accept':'laborAccept','lbl-labor-review':'laborReview',
+    'lbl-labor-approve':'laborApprove','lbl-labor-issue':'laborIssue','lbl-labor-expire':'laborExpire',
+    'lbl-labor-renew':'laborRenew','lbl-labor-type':'laborType','lbl-labor-note':'laborNote',
+    'e-lbl-passport':'passport','e-lbl-husband':'husband','e-lbl-wife':'wife','e-lbl-phone':'phone',
+    'e-lbl-status':'status','e-lbl-missing':'missing','e-lbl-progress':'progress','e-lbl-note':'note',
+    'e-lbl-visa-apply':'visaApply','e-lbl-visa-accept':'visaAccept','e-lbl-visa-bio':'visaBio',
+    'e-lbl-visa-approve':'visaApprove','e-lbl-visa-issue':'visaIssue','e-lbl-visa-entry':'visaEntry',
+    'e-lbl-visa-expire':'visaExpire','e-lbl-visa-type':'visaType','e-lbl-visa-note':'visaNote',
+    'e-lbl-labor-apply':'laborApply','e-lbl-labor-accept':'laborAccept','e-lbl-labor-review':'laborReview',
+    'e-lbl-labor-approve':'laborApprove','e-lbl-labor-issue':'laborIssue','e-lbl-labor-expire':'laborExpire',
+    'e-lbl-labor-renew':'laborRenew','e-lbl-labor-type':'laborType','e-lbl-labor-note':'laborNote',
+  };
+  Object.entries(lblMap).forEach(([id, key]) => txt(id, L.lbl[key]));
+
+  document.getElementById('upload-husband-area').textContent = L.uploadHusband;
+  document.getElementById('upload-wife-area').textContent    = L.uploadWife;
+  document.getElementById('upload-other-area').textContent   = L.uploadOther;
+  txt('cat-husband-tag', L.catHusband); txt('cat-wife-tag', L.catWife); txt('cat-other-tag', L.catOther);
+  txt('btn-save', L.btnSave); txt('btn-cancel', L.btnCancel); txt('btn-save-edit', L.btnSaveEdit);
+  txt('btn-tl-save', L.btnTlSave); txt('btn-tl-cancel', L.btnTlCancel); txt('btn-delete', L.btnDelete);
+  txt('edit-modal-title', L.editTitle); txt('tl-modal-title', L.tlModalTitle);
+  txt('tl-modal-visa-lbl', L.visaModalHdr); txt('tl-modal-labor-lbl', L.laborModalHdr);
+  txt('e-lbl-photos', L.eLblPhotos); txt('e-cat-husband', L.eCatHusband); txt('e-cat-wife', L.eCatWife); txt('e-cat-other', L.eCatOther);
+  txt('s-total-lbl', L.sTotal); txt('s-done-lbl', L.sDone); txt('s-pending-lbl', L.sPending); txt('s-photos-lbl', L.sPhotos);
+  txt('s-progress-title', L.sProgressTitle); txt('s-collected-lbl', L.sCollected);
+  txt('s-breakdown-title', L.sBreakdown); txt('s-expiry-title', L.sExpiry);
+  ['f-progress','e-progress'].forEach(sid => {
+    const sel = document.getElementById(sid);
+    if(sel) L.progressOptions.forEach((opt,i) => { if(sel.options[i]) sel.options[i].text = opt; });
+  });
+}
+
+// ═══════════════════════════════════════════════
+//  DATA
+// ═══════════════════════════════════════════════
+const emptyVisa  = () => ({ apply:'',accept:'',bio:'',approve:'',issue:'',entry:'',expire:'',type:'',note:'' });
+const emptyLabor = () => ({ apply:'',accept:'',review:'',approve:'',issue:'',expire:'',renew:'',type:'',note:'' });
+
+function totalPhotos(c) {
+  const p = c.photos||{};
+  return (p.husband||[]).length + (p.wife||[]).length + (p.other||[]).length;
+}
+
+function load() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      customers = JSON.parse(raw).map(c => {
+        if (Array.isArray(c.photos)) c.photos = { husband: c.photos, wife:[], other:[] };
+        if (!c.photos) c.photos = { husband:[], wife:[], other:[] };
+        if (!c.visa)   c.visa   = emptyVisa();
+        if (!c.labor)  c.labor  = emptyLabor();
+        return c;
+      });
+    } else {
+      customers = defaultCustomers();
+      save();
+    }
+  } catch(e) { customers = []; }
+}
+
+function save() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(customers));
+  updateStats();
+  const done = customers.filter(c => c.status==='已收齐').length;
+  document.getElementById('header-sub').textContent = l().headerSub(customers.length, done);
+}
+
+function defaultCustomers() {
+  return [
+    { id:'HY2026001', passport:'E12345678', husband:'庄振峰', wife:'李秀珍', phone:'139****8801', date:'2026-04-10', nationality:'中国', status:'未收齐', missing:'缺少丈夫身份证复印件', progress:'资料整理中', handler:'露露', note:'客户说下午补发邮件', photos:{husband:[],wife:[],other:[]}, visa:{apply:'2026-03-15',accept:'2026-03-20',bio:'2026-03-25',approve:'',issue:'',entry:'',expire:'',type:'工作签证',note:''}, labor:{apply:'2026-03-20',accept:'2026-03-28',review:'',approve:'',issue:'',expire:'2027-03-20',renew:'2027-02-20',type:'普通劳工证',note:''} },
+    { id:'HY2026002', passport:'G87654321', husband:'黄俊达', wife:'陈美玲', phone:'136****2203', date:'2026-04-10', nationality:'中国', status:'已收齐', missing:'无', progress:'已预约待办理', handler:'露露', note:'户口本已验原件', photos:{husband:[],wife:[],other:[]}, visa:{apply:'2026-02-10',accept:'2026-02-15',bio:'2026-02-20',approve:'2026-03-01',issue:'2026-03-05',entry:'2026-06-05',expire:'2027-03-05',type:'工作签证',note:''}, labor:{apply:'2026-02-10',accept:'2026-02-18',review:'2026-02-25',approve:'2026-03-10',issue:'2026-03-15',expire:'2027-03-14',renew:'2027-02-14',type:'技术工人',note:''} },
+    { id:'HY2026003', passport:'H55512306', husband:'魏浩', wife:'', phone:'137****5507', date:'2026-04-05', nationality:'中国', status:'已收齐', missing:'无', progress:'办理中', handler:'露露', note:'护照已交', photos:{husband:[],wife:[],other:[]}, visa:emptyVisa(), labor:emptyLabor() },
+    { id:'HY2026004', passport:'E33498712', husband:'俞波', wife:'张晓燕', phone:'138****9904', date:'2026-04-16', nationality:'中国', status:'已收齐', missing:'无', progress:'已完成', handler:'露露', note:'', photos:{husband:[],wife:[],other:[]}, visa:{apply:'2025-12-01',accept:'2025-12-08',bio:'2025-12-15',approve:'2026-01-05',issue:'2026-01-10',entry:'2026-04-10',expire:'2026-10-10',type:'旅游签证',note:''}, labor:emptyLabor() },
+  ];
+}
+
+// ═══════════════════════════════════════════════
+//  TABS
+// ═══════════════════════════════════════════════
+function switchTab(tab) {
+  ['list','add','timeline','stats'].forEach(t => {
+    document.getElementById('tab-'+t).classList.toggle('active', t===tab);
+    document.getElementById('page-'+t).classList.toggle('active', t===tab);
+  });
+  if (tab==='list')     renderList();
+  if (tab==='timeline') renderTimeline();
+  if (tab==='stats')    updateStats();
+}
+
+// ═══════════════════════════════════════════════
+//  OCR
+// ═══════════════════════════════════════════════
+async function runOCR(e, mode) {
+  const file = e.target.files[0]; if (!file) return;
+  const loadEl = document.getElementById(mode==='new'?'ocrLoading':'ocrLoadingEdit');
+  const resEl  = document.getElementById(mode==='new'?'ocrResult':'ocrResultEdit');
+  loadEl.classList.add('show'); resEl.classList.remove('show');
+  const toB64 = f => new Promise((res,rej) => { const r=new FileReader(); r.onload=ev=>res(ev.target.result.split(',')[1]); r.onerror=rej; r.readAsDataURL(f); });
+  try {
+    const b64  = await toB64(file);
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{'Content-Type':'application/json','anthropic-version':'2023-06-01'},
+      body: JSON.stringify({ model:'claude-opus-4-5', max_tokens:300, messages:[{role:'user',content:[
+        {type:'image',source:{type:'base64',media_type:file.type||'image/jpeg',data:b64}},
+        {type:'text',text:'Extract passport/ID info. Return ONLY JSON: {"passport_no":"","name":"","nationality":""}. Empty string if not visible.'}
+      ]}]})
+    });
+    const data = await resp.json();
+    const txt  = (data.content||[]).map(b=>b.text||'').join('');
+    let info   = {};
+    try { info = JSON.parse(txt.replace(/```json|```/g,'').trim()); } catch {}
+    loadEl.classList.remove('show');
+    if (info.passport_no) {
+      document.getElementById(mode==='new'?'f-passport':'e-passport').value = info.passport_no;
+      if (mode==='new' && info.name)        document.getElementById('f-husband').value    = info.name;
+      if (mode==='new' && info.nationality) document.getElementById('f-nationality').value = info.nationality;
+      resEl.textContent = (lang==='zh'?`✅ 识别成功！护照号：${info.passport_no}${info.name?' | '+info.name:''}`:
+        `✅ Recognized! Passport: ${info.passport_no}${info.name?' | '+info.name:''}`);
+      resEl.style.color = 'var(--primary)';
+    } else {
+      resEl.textContent = lang==='zh'?'⚠️ 未识别到护照号，请手动填写':'⚠️ Could not extract passport no., fill manually';
+      resEl.style.color = '#b45309';
+    }
+    resEl.classList.add('show');
+  } catch {
+    loadEl.classList.remove('show');
+    resEl.textContent = lang==='zh'?'❌ 识别失败，请手动填写':'❌ Recognition failed, fill manually';
+    resEl.style.color = 'var(--danger)';
+    resEl.classList.add('show');
+  }
+  e.target.value = '';
+}
+
+// ═══════════════════════════════════════════════
+//  PHOTOS
+// ═══════════════════════════════════════════════
+function handleCatPhotos(e, cat) {
+  Array.from(e.target.files).forEach(f => {
+    const r = new FileReader();
+    r.onload = ev => { newPhotos[cat].push(ev.target.result); renderNewPreview(cat); };
+    r.readAsDataURL(f);
+  });
+  e.target.value = '';
+}
+function renderNewPreview(cat) {
+  const id = cat==='husband'?'previewH':cat==='wife'?'previewW':'previewO';
+  document.getElementById(id).innerHTML = newPhotos[cat].map((p,i) => `<div class="preview-wrap"><img src="${p}" class="upload-preview-thumb"><button class="remove-preview" onclick="newPhotos['${cat}'].splice(${i},1);renderNewPreview('${cat}')">×</button></div>`).join('');
+}
+function handleEditCatPhotos(e, cat) {
+  Array.from(e.target.files).forEach(f => {
+    const r = new FileReader();
+    r.onload = ev => { editPhotos[cat].push(ev.target.result); renderEditPreview(cat); };
+    r.readAsDataURL(f);
+  });
+  e.target.value = '';
+}
+function renderEditPreview(cat) {
+  const id = cat==='husband'?'editPreviewH':cat==='wife'?'editPreviewW':'editPreviewO';
+  document.getElementById(id).innerHTML = editPhotos[cat].map((p,i) => `<div class="preview-wrap"><img src="${p}" class="upload-preview-thumb"><button class="remove-preview" onclick="editPhotos['${cat}'].splice(${i},1);renderEditPreview('${cat}')">×</button></div>`).join('');
+}
+
+// ═══════════════════════════════════════════════
+//  FORM HELPERS
+// ═══════════════════════════════════════════════
+function getVisa(pre)  { const g=id=>document.getElementById(pre+'-visa-'+id).value; return {apply:g('apply'),accept:g('accept'),bio:g('bio'),approve:g('approve'),issue:g('issue'),entry:g('entry'),expire:g('expire'),type:g('type'),note:document.getElementById(pre+'-visa-note').value}; }
+function getLabor(pre) { const g=id=>document.getElementById(pre+'-labor-'+id).value; return {apply:g('apply'),accept:g('accept'),review:g('review'),approve:g('approve'),issue:g('issue'),expire:g('expire'),renew:g('renew'),type:g('type'),note:document.getElementById(pre+'-labor-note').value}; }
+function setVisa(pre, v)  { if(!v)return; const s=(id,val)=>{const el=document.getElementById(pre+'-visa-'+id);if(el)el.value=val||'';}; s('apply',v.apply);s('accept',v.accept);s('bio',v.bio);s('approve',v.approve);s('issue',v.issue);s('entry',v.entry);s('expire',v.expire);s('type',v.type||''); const nn=document.getElementById(pre+'-visa-note');if(nn)nn.value=v.note||''; }
+function setLabor(pre, lb){ if(!lb)return; const s=(id,val)=>{const el=document.getElementById(pre+'-labor-'+id);if(el)el.value=val||'';}; s('apply',lb.apply);s('accept',lb.accept);s('review',lb.review);s('approve',lb.approve);s('issue',lb.issue);s('expire',lb.expire);s('renew',lb.renew);s('type',lb.type||''); const nn=document.getElementById(pre+'-labor-note');if(nn)nn.value=lb.note||''; }
+
+// ═══════════════════════════════════════════════
+//  SAVE NEW
+// ═══════════════════════════════════════════════
+function saveCustomer() {
+  const husband = document.getElementById('f-husband').value.trim();
+  if (!husband) { alert(lang==='zh'?'请填写主要申请人姓名':'Please enter the applicant name'); return; }
+  const passport = document.getElementById('f-passport').value.trim();
+  const c = {
+    id: passport || 'HY'+Date.now(),
+    passport,
+    husband,
+    wife:        document.getElementById('f-wife').value.trim(),
+    phone:       document.getElementById('f-phone').value.trim(),
+    date:        document.getElementById('f-date').value,
+    nationality: document.getElementById('f-nationality').value.trim()||'中国',
+    status:      document.getElementById('f-status').value,
+    missing:     document.getElementById('f-missing').value.trim()||'无',
+    progress:    document.getElementById('f-progress').value,
+    handler:     document.getElementById('f-handler').value.trim()||'—',
+    note:        document.getElementById('f-note').value.trim(),
+    photos: { husband:[...newPhotos.husband], wife:[...newPhotos.wife], other:[...newPhotos.other] },
+    visa:  getVisa('tl'),
+    labor: getLabor('tl'),
+  };
+  customers.unshift(c);
+  save();
+  // Reset
+  newPhotos = { husband:[], wife:[], other:[] };
+  ['previewH','previewW','previewO'].forEach(id => document.getElementById(id).innerHTML='');
+  ['f-passport','f-handler','f-husband','f-wife','f-phone','f-nationality','f-missing','f-note'].forEach(id => document.getElementById(id).value='');
+  document.getElementById('f-date').value='';
+  document.getElementById('f-status').value='未收齐';
+  setVisa('tl', emptyVisa()); setLabor('tl', emptyLabor());
+  document.getElementById('ocrResult').classList.remove('show');
+  switchTab('list');
+}
+
+// ═══════════════════════════════════════════════
+//  RENDER LIST
+// ═══════════════════════════════════════════════
+function renderList() {
+  const q  = document.getElementById('searchInput').value.toLowerCase();
+  const sf = document.getElementById('filterStatus').value;
+  const L  = l();
+  const list = customers.filter(c => {
+    const m = !q || [c.id,c.passport,c.husband,c.wife,c.phone,c.handler,c.nationality].join(' ').toLowerCase().includes(q);
+    return m && (!sf || c.status===sf);
+  });
+
+  const el = document.getElementById('customer-list');
+  if (!list.length) { el.innerHTML = `<div class="empty-state">🔍<br>${L.noCustomers}</div>`; return; }
+
+  const makeTrack = (dates, steps) => {
+    let lastDone = -1;
+    dates.forEach((d,i) => { if(d) lastDone=i; });
+    return steps.map((name,i) => {
+      const done   = !!dates[i];
+      const active = !done && i===lastDone+1;
+      const isLast = i===steps.length-1;
+      return `<div class="tl-step">
+        <div class="tl-dot-row">
+          <div class="tl-dot ${done?'done':active?'active':''}"></div>
+          ${!isLast?`<div class="tl-line ${done?'done':''}"></div>`:''}
+        </div>
+        <div class="tl-info">
+          <div class="tl-name">${name}</div>
+          ${done?`<div class="tl-date">${dates[i].slice(5)}</div>`:`<div class="tl-empty">—</div>`}
+        </div>
+      </div>`;
+    }).join('');
+  };
+
+  el.innerHTML = list.map(c => {
+    const isDone = c.status==='已收齐';
+    const allPhotos = [...(c.photos.husband||[]),...(c.photos.wife||[]),...(c.photos.other||[])];
+    const v  = c.visa||{};
+    const lb = c.labor||{};
+    const vDates  = [v.apply,v.accept,v.bio,v.approve,v.issue,v.entry,v.expire];
+    const lbDates = [lb.apply,lb.accept,lb.review,lb.approve,lb.issue,lb.expire,lb.renew];
+    const hasVisa  = vDates.some(Boolean);
+    const hasLabor = lbDates.some(Boolean);
+
+    const photoSections = () => {
+      const cats = [
+        { key:'husband', label:L.husbandPhotos },
+        { key:'wife',    label:L.wifePhotos    },
+        { key:'other',   label:L.otherPhotos   },
+      ];
+      const populated = cats.filter(({ key }) => (c.photos[key]||[]).length > 0);
+      if (!populated.length) return `<div class="photo-section"><span class="no-photo-chip">📷 ${L.noPhoto}</span></div>`;
+      return '<div class="photo-section">' + populated.map(({ key, label }) => {
+        const photos = c.photos[key];
+        return `<div class="photo-category">
+          <div class="photo-cat-label">${label} (${photos.length})</div>
+          <div class="photo-strip">
+            ${photos.map((src) => `<img class="photo-thumb" src="${src}" onclick="openLightbox(${JSON.stringify(allPhotos)},${allPhotos.indexOf(src)},'${label}')" alt="">`).join('')}
+          </div>
+        </div>`;
+      }).join('') + '</div>';
+    };
+
+    return `<div class="card">
+      <div class="card-header">
+        <div>
+          <div class="passport-no">${c.passport||c.id} · ${c.handler}${c.nationality?' · '+c.nationality:''}</div>
+          <div class="customer-name">${c.husband}${c.wife?` <span style="font-weight:400;font-size:14px">& ${c.wife}</span>`:''}</div>
+        </div>
+        <span class="badge ${isDone?'badge-done':'badge-pending'}">${isDone?L.doneLabel:L.pendingLabel}</span>
+      </div>
+      <div class="card-body">
+        <div class="info-row"><span class="info-label">${L.phoneLabel}</span><span class="info-value">${c.phone||'—'}</span></div>
+        <div class="info-row"><span class="info-label">${L.apptDate}</span><span class="info-value">${c.date||'—'}</span></div>
+        <div class="info-row"><span class="info-label">${L.progressLabel}</span><span class="info-value"><span class="progress-tag">${c.progress}</span></span></div>
+        ${c.missing&&c.missing!=='无'?`<div class="info-row"><span class="info-label">${L.missingLabel}</span><span class="info-value" style="color:#b45309">${c.missing}</span></div>`:''}
+        ${c.note?`<div class="info-row"><span class="info-label">${L.noteLabel}</span><span class="info-value" style="color:var(--muted)">${c.note}</span></div>`:''}
+        <div class="info-row"><span class="info-label">📷</span><span class="info-value" style="color:var(--muted)">${totalPhotos(c)} ${lang==='zh'?'张':'photos'}</span></div>
+      </div>
+      ${photoSections()}
+      ${hasVisa||hasLabor?`<div class="timeline-section">
+        ${hasVisa?`<div class="timeline-type-label tl-visa">${L.visaTimeline}${v.type?' · '+v.type:''}</div><div class="timeline-track">${makeTrack(vDates,L.visaSteps)}</div>`:''}
+        ${hasLabor?`<div class="timeline-type-label tl-labor" style="margin-top:${hasVisa?'10px':'0'}">${L.laborTimeline}${lb.type?' · '+lb.type:''}</div><div class="timeline-track">${makeTrack(lbDates,L.laborSteps)}</div>`:''}
+      </div>`:''}
+      <div class="card-actions">
+        <button class="btn-edit" onclick="openEdit('${c.id}')">${L.editBtn}</button>
+        <button class="btn-timeline" onclick="openTlModal('${c.id}')">${L.tlBtn}</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════
+//  EDIT MODAL
+// ═══════════════════════════════════════════════
+function openEdit(id) {
+  const c = customers.find(x => x.id===id); if (!c) return;
+  editingId = id;
+  editPhotos = { husband:[], wife:[], other:[] };
+  document.getElementById('e-passport').value = c.passport||'';
+  document.getElementById('e-husband').value  = c.husband||'';
+  document.getElementById('e-wife').value     = c.wife||'';
+  document.getElementById('e-phone').value    = c.phone||'';
+  document.getElementById('e-status').value   = c.status;
+  document.getElementById('e-missing').value  = c.missing||'';
+  document.getElementById('e-progress').value = c.progress;
+  document.getElementById('e-note').value     = c.note||'';
+  ['editPreviewH','editPreviewW','editPreviewO'].forEach(id => document.getElementById(id).innerHTML='');
+  document.getElementById('ocrResultEdit').classList.remove('show');
+  document.getElementById('editModal').classList.add('open');
+}
+function closeEdit() {
+  document.getElementById('editModal').classList.remove('open');
+  editingId=null; editPhotos={husband:[],wife:[],other:[]};
+}
+function saveEdit() {
+  const c = customers.find(x => x.id===editingId); if (!c) return;
+  c.passport = document.getElementById('e-passport').value.trim();
+  c.husband  = document.getElementById('e-husband').value.trim();
+  c.wife     = document.getElementById('e-wife').value.trim();
+  c.phone    = document.getElementById('e-phone').value.trim();
+  c.status   = document.getElementById('e-status').value;
+  c.missing  = document.getElementById('e-missing').value.trim()||'无';
+  c.progress = document.getElementById('e-progress').value;
+  c.note     = document.getElementById('e-note').value.trim();
+  ['husband','wife','other'].forEach(cat => {
+    if (!c.photos) c.photos = {husband:[],wife:[],other:[]};
+    if (!c.photos[cat]) c.photos[cat] = [];
+    c.photos[cat] = [...c.photos[cat], ...editPhotos[cat]];
+  });
+  save(); closeEdit(); renderList();
+}
+function deleteCustomer() {
+  if (!editingId) return;
+  if (!confirm(l().deleteConfirm)) return;
+  customers = customers.filter(c => c.id!==editingId);
+  save(); closeEdit(); renderList();
+}
+
+// ═══════════════════════════════════════════════
+//  TIMELINE MODAL
+// ═══════════════════════════════════════════════
+function openTlModal(id) {
+  const c = customers.find(x => x.id===id); if (!c) return;
+  tlEditingId = id;
+  setVisa('e', c.visa||emptyVisa()); setLabor('e', c.labor||emptyLabor());
+  document.getElementById('tlModal').classList.add('open');
+}
+function closeTlModal() { document.getElementById('tlModal').classList.remove('open'); tlEditingId=null; }
+function saveTl() {
+  const c = customers.find(x => x.id===tlEditingId); if (!c) return;
+  c.visa  = getVisa('e'); c.labor = getLabor('e');
+  save(); closeTlModal(); renderList();
+}
+
+// ═══════════════════════════════════════════════
+//  TIMELINE OVERVIEW
+// ═══════════════════════════════════════════════
+function renderTimeline() {
+  const L  = l();
+  const el = document.getElementById('timeline-list');
+  const active = customers.filter(c => {
+    const v=c.visa||{}, lb=c.labor||{};
+    return [v.apply,v.accept,v.bio,v.approve,v.issue,v.entry,v.expire,lb.apply,lb.accept,lb.review,lb.approve,lb.issue,lb.expire,lb.renew].some(Boolean);
+  });
+  if (!active.length) { el.innerHTML=`<div class="empty-state">📅<br>${L.noTimeline}</div>`; return; }
+
+  const dayChip = d => {
+    if (!d) return '';
+    const diff = Math.ceil((new Date(d)-new Date())/86400000);
+    if (diff<0)   return `<span class="days-remaining days-expired">${L.expired}</span>`;
+    if (diff<=30) return `<span class="days-remaining days-warn">${diff}${L.daysWarn}</span>`;
+    return `<span class="days-remaining days-ok">${diff}${L.daysLeft}</span>`;
+  };
+
+  const stageRows = (dates, steps) => steps.map((name,i) => {
+    if (!dates[i]) return '';
+    return `<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid var(--border);font-size:13px">
+      <span style="color:var(--muted)">${name}</span>
+      <span style="font-weight:500;display:flex;align-items:center;gap:6px">${dates[i]} ${i>=5?dayChip(dates[i]):''}</span>
+    </div>`;
+  }).join('');
+
+  el.innerHTML = active.map(c => {
+    const v=c.visa||{}, lb=c.labor||{};
+    const vD  = [v.apply,v.accept,v.bio,v.approve,v.issue,v.entry,v.expire];
+    const lbD = [lb.apply,lb.accept,lb.review,lb.approve,lb.issue,lb.expire,lb.renew];
+    const isDone = c.status==='已收齐';
+    return `<div class="tl-overview-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
+        <div>
+          <div style="font-size:11px;color:var(--muted)">${c.passport||c.id} · ${c.handler}</div>
+          <div style="font-size:16px;font-weight:700;margin-top:2px">${c.husband}${c.wife?' & '+c.wife:''}</div>
+        </div>
+        <span class="badge ${isDone?'badge-done':'badge-pending'}">${isDone?L.doneLabel:L.pendingLabel}</span>
+      </div>
+      ${vD.some(Boolean)?`<div style="font-size:12px;font-weight:700;color:var(--info-text);margin-bottom:6px">${L.visaTimeline}${v.type?' · '+v.type:''}</div>${stageRows(vD,L.visaSteps)}`:''}
+      ${lbD.some(Boolean)?`<div style="font-size:12px;font-weight:700;color:var(--purple-text);margin:${vD.some(Boolean)?'12px':'0'} 0 6px">${L.laborTimeline}${lb.type?' · '+lb.type:''}</div>${stageRows(lbD,L.laborSteps)}`:''}
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <button class="btn-edit" onclick="openEdit('${c.id}')" style="flex:1">${L.editBtn}</button>
+        <button class="btn-timeline" onclick="openTlModal('${c.id}')" style="flex:1">${L.tlBtn}</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════
+//  STATS
+// ═══════════════════════════════════════════════
+function updateStats() {
+  const L     = l();
+  const total = customers.length;
+  const done  = customers.filter(c => c.status==='已收齐').length;
+  const pct   = total ? Math.round(done/total*100) : 0;
+  const photos= customers.reduce((s,c) => s+totalPhotos(c), 0);
+
+  document.getElementById('s-total').textContent   = total;
+  document.getElementById('s-done').textContent    = done;
+  document.getElementById('s-pending').textContent = total-done;
+  document.getElementById('s-photos').textContent  = photos;
+  document.getElementById('s-pct').textContent     = pct+'%';
+  document.getElementById('s-bar').style.width     = pct+'%';
+  document.getElementById('header-sub').textContent= L.headerSub(total, done);
+
+  const progs = {};
+  customers.forEach(c => { progs[c.progress]=(progs[c.progress]||0)+1; });
+  document.getElementById('progress-breakdown').innerHTML = Object.entries(progs).length
+    ? Object.entries(progs).map(([k,v]) => `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <span style="font-size:13px;flex:1">${k}</span>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div style="width:100px;height:6px;background:var(--border);border-radius:3px;overflow:hidden">
+            <div style="height:100%;width:${Math.round(v/total*100)}%;background:var(--primary);border-radius:3px"></div>
+          </div>
+          <span style="font-size:13px;font-weight:700;min-width:20px;text-align:right">${v}</span>
+        </div>
+      </div>`).join('')
+    : `<p style="color:var(--muted);font-size:13px">${L.noData}</p>`;
+
+  const today  = new Date();
+  const alerts = [];
+  customers.forEach(c => {
+    const chk = (d, lbl) => {
+      if (!d) return;
+      const diff = Math.ceil((new Date(d)-today)/86400000);
+      if (diff<=90) alerts.push({ name:c.husband+(c.wife?' & '+c.wife:''), lbl, date:d, diff });
+    };
+    const v=c.visa||{}, lb=c.labor||{};
+    chk(v.expire,  lang==='zh'?'签证到期':'Visa Expiry');
+    chk(v.entry,   lang==='zh'?'最晚入境':'Last Entry');
+    chk(lb.expire, lang==='zh'?'劳工证到期':'Permit Expiry');
+    chk(lb.renew,  lang==='zh'?'续签截止':'Renewal Deadline');
+  });
+  alerts.sort((a,b) => a.diff-b.diff);
+  document.getElementById('expiry-alerts').innerHTML = alerts.length
+    ? alerts.map(a => `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px">
+        <div><span style="font-weight:600">${a.name}</span><span style="color:var(--muted);margin-left:6px">${a.lbl}</span></div>
+        <span class="days-remaining ${a.diff<0?'days-expired':a.diff<=30?'days-warn':'days-ok'}">${a.diff<0?L.expired:(a.diff+(lang==='zh'?'天':'d'))}</span>
+      </div>`).join('')
+    : `<p style="color:var(--muted);font-size:13px">${L.noExpiry}</p>`;
+}
+
+// ═══════════════════════════════════════════════
+//  LIGHTBOX
+// ═══════════════════════════════════════════════
+function openLightbox(photos, idx, caption) {
+  if (!photos.length) return;
+  lbPhotos=photos; lbIdx=idx;
+  document.getElementById('lightbox-img').src          = photos[idx];
+  document.getElementById('lightbox-caption').textContent = `${caption||''} ${idx+1}/${photos.length}`;
+  document.getElementById('lightbox').classList.add('open');
+}
+function closeLightbox() { document.getElementById('lightbox').classList.remove('open'); }
+function lbNav(dir) {
+  lbIdx = Math.max(0, Math.min(lbPhotos.length-1, lbIdx+dir));
+  document.getElementById('lightbox-img').src              = lbPhotos[lbIdx];
+  document.getElementById('lightbox-caption').textContent  = `${lbIdx+1}/${lbPhotos.length}`;
+}
+document.getElementById('lightbox').addEventListener('click', e => { if(e.target===document.getElementById('lightbox')) closeLightbox(); });
+document.addEventListener('keydown', e => {
+  if (!document.getElementById('lightbox').classList.contains('open')) return;
+  if (e.key==='Escape') closeLightbox();
+  if (e.key==='ArrowLeft') lbNav(-1);
+  if (e.key==='ArrowRight') lbNav(1);
+});
+
+// ═══════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════
+try { if(window.Telegram&&window.Telegram.WebApp){window.Telegram.WebApp.expand();window.Telegram.WebApp.ready();} } catch(e){}
+load();
+applyLang();
+renderList();
+updateStats();
+</script>
+</body>
+</html>
